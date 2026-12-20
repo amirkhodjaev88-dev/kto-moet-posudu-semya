@@ -25,5 +25,9 @@ drop policy if exists "family" on entries;
 create policy "family" on members for all to anon using (true) with check (true);
 create policy "family" on entries for all to anon using (true) with check (true);
 
+-- Новые проекты Supabase не открывают таблицы сайту автоматически
+grant usage on schema public to anon;
+grant select, insert, update, delete on table members, entries to anon;
+
 -- Мгновенная синхронизация между телефонами
 alter publication supabase_realtime add table members, entries;
