@@ -78,12 +78,6 @@ export function buckets(entries, kind, n, now = new Date()) {
   })
 }
 
-export const weekdays = entries => {
-  const out = [0, 0, 0, 0, 0, 0, 0]
-  entries.forEach(e => out[(new Date(e.done_at).getDay() + 6) % 7]++)
-  return out
-}
-
 export const ACHIEVEMENTS = [
   { id: 'first', icon: '🫧', title: 'Первая тарелка', desc: 'Помыть посуду впервые', test: s => s.total >= 1 },
   { id: 'ten', icon: '🥉', title: 'Десятка', desc: 'Помыть посуду 10 раз', test: s => s.total >= 10 },

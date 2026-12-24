@@ -270,7 +270,10 @@ b, .kpi b, .trend-n, time { font-variant-numeric: tabular-nums; }
 .wd { display: flex; gap: 8px; height: 150px; }
 .wd > div { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .wd-bar { flex: 1; width: 100%; max-width: 32px; display: flex; align-items: flex-end; background: #f1f3f6; border-radius: 8px; overflow: hidden; }
-.wd-bar i { display: block; width: 100%; background: var(--accent); border-radius: 8px; transition: height .6s var(--ease); }
+.split { display: flex; border-radius: 8px; overflow: hidden; transition: width .6s var(--ease), height .6s var(--ease); }
+.wd-bar .split { width: 100%; flex-direction: column-reverse; }
+.bar .split { height: 100%; }
+.split i { display: block; border-radius: 0; }
 .wd span { font-size: 12px; color: var(--muted); }
 .wd b { font-size: 13px; }
 .tod { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 14px; }

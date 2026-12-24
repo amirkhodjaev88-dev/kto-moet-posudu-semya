@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useData } from '../store.js'
-import { ranking, buckets, weekdays, memberStats, inPeriod, fmtDate, fmtTime, rel, times } from '../logic.js'
+import { ranking, buckets, memberStats, inPeriod, fmtDate, fmtTime, rel, times } from '../logic.js'
 import { Avatar, Empty, Segmented } from '../ui.jsx'
 
 const PERIODS = [['week', 'Неделя'], ['month', 'Месяц'], ['all', 'Всё время']]
@@ -16,6 +16,16 @@ function Donut({ rows, total }) {
     </div>
   )
 }
+
+// Bar segments in each member's color, sized by their share of `list`
+const Split = ({ list, members, style }) => (
+  <div className="split" style={style}>
+    {members.map(m => {
+      const n = list.filter(e => e.member_id === m.id).length
+      return n ? <i key={m.id} style={{ flex: n, background: m.color }} title={`${m.name}: ${n}`} /> : null
+    })}
+  </div>
+)
 
 function Trend({ entries, members, kind }) {
   const data = buckets(entries, kind, kind === 'week' ? 8 : 6)
@@ -81,8 +91,8 @@ export default function Stats() {
   const total = rows.reduce((s, r) => s + r.count, 0)
   const max = Math.max(1, rows[0]?.count ?? 0)
   const inP = entries.filter(e => inPeriod(e.done_at, period))
-  const wd = weekdays(inP), wdMax = Math.max(1, ...wd)
-  const hours = inP.map(e => new Date(e.done_at).getHours())
+  const wd = [1, 2, 3, 4, 5, 6, 0].map(d => inP.filter(e => new Date(e.done_at).getDay() === d))
+  const wdMax = Math.max(1, ...wd.map(l => l.length))
   const hourBuckets = [['Утро', h => h >= 5 && h < 12], ['День', h => h >= 12 && h < 17], ['Вечер', h => h >= 17 && h < 23], ['Ночь', h => h >= 23 || h < 5]]
 
   return (
@@ -126,7 +136,7 @@ export default function Stats() {
             <h3 className="card-title">По дням недели</h3>
             <div className="wd">
               {['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'].map((d, i) => (
-                <div key={d}><div className="wd-bar"><i style={{ height: `${(wd[i] / wdMax) * 100}%` }} /></div><span>{d}</span><b>{wd[i]}</b></div>
+                <div key={d}><div className="wd-bar"><Split list={wd[i]} members={members} style={{ height: `${(wd[i].length / wdMax) * 100}%` }} /></div><span>{d}</span><b>{wd[i].length}</b></div>
               ))}
             </div>
           </section>
@@ -135,8 +145,8 @@ export default function Stats() {
             <h3 className="card-title">Время суток</h3>
             <ul className="tod">
               {hourBuckets.map(([label, f]) => {
-                const n = hours.filter(f).length
-                return <li key={label}><span>{label}</span><div className="bar"><i style={{ width: `${hours.length ? (n / hours.length) * 100 : 0}%` }} /></div><b>{n}</b></li>
+                const list = inP.filter(e => f(new Date(e.done_at).getHours()))
+                return <li key={label}><span>{label}</span><div className="bar"><Split list={list} members={members} style={{ width: `${inP.length ? (list.length / inP.length) * 100 : 0}%` }} /></div><b>{list.length}</b></li>
               })}
             </ul>
             {inP[0] && <p className="muted small">Последняя отметка в {fmtTime(inP[0].done_at)}</p>}
